@@ -15,7 +15,7 @@ from typing import Any
 
 import torch as th
 
-from pvp_ml import package_root
+from pvp_ml import live_monitor, package_root
 from pvp_ml.callback.callback import EndTrainingException
 from pvp_ml.callback.checkpoint_callback import CheckpointCallback
 from pvp_ml.callback.dynamic_tracker_callback import DynamicTrackerCallback
@@ -391,6 +391,7 @@ def train(
             )
 
         summary_writer.set_model(ppo)
+        live_monitor.start(experiment_name)
 
         with open(f"{experiment_dir}/arch.txt", "w") as f:
             f.write(str(ppo))
@@ -589,6 +590,7 @@ def train(
         logger.exception("Exception thrown while training")
         raise
     finally:
+        live_monitor.stop()
         # Try cleanup no matter what
         logger.info("Cleaning up environments")
         try:

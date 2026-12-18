@@ -3,6 +3,7 @@ import os
 
 from torch.utils.tensorboard import SummaryWriter
 
+from pvp_ml import live_monitor
 from pvp_ml.callback.callback import Callback
 from pvp_ml.ppo.ppo import PPO
 from pvp_ml.util.files import get_model_file_name
@@ -54,6 +55,9 @@ class CheckpointCallback(Callback):
             get_model_file_name(self._name_prefix, self._ppo.meta.trained_steps),
         )
         self._ppo.save(model_path)
+        monitor = live_monitor.active
+        if monitor is not None:
+            monitor.saved(model_path, self._ppo.meta.trained_steps)
         # Check if we should make old model version non-trainable
         # Making non-trainable saves disk space by removing optimizer state
         if self._make_old_models_untrainable and self._last_save:

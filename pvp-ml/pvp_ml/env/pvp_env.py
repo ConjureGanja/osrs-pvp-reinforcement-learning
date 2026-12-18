@@ -12,6 +12,7 @@ import numpy as np
 from gymnasium import spaces
 from numpy.typing import NDArray
 
+from pvp_ml import live_monitor
 from pvp_ml.env.async_io_env import AsyncIoEnv
 from pvp_ml.env.remote_env_connector import RemoteEnvConnector
 from pvp_ml.util.contract_loader import (
@@ -628,6 +629,10 @@ class PvpEnv(AsyncIoEnv[NDArray[np.float32], NDArray[np.int32]]):
                 f"Desynced by {desynced_ticks} ticks (this tick: {desync_change}) between steps",
                 "TICK_DESYNC",
             )
+
+        monitor = live_monitor.active
+        if monitor is not None and self._env_id == monitor.env_id:
+            monitor.observe(self.meta, action, response, self._episode_context.episode_id, reward)
 
         obs = self.__process_obs(obs, response["meta"].get("targetObs"))
 

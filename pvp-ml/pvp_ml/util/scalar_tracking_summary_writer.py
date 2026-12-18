@@ -2,6 +2,7 @@ from typing import Any
 
 from torch.utils.tensorboard import SummaryWriter
 
+from pvp_ml import live_monitor
 from pvp_ml.ppo.ppo import PPO
 
 
@@ -22,6 +23,9 @@ class ScalarTrackingSummaryWriter(SummaryWriter):
         self, tag: str, scalar_value: Any, *args: Any, **kwargs: Any
     ) -> None:
         super().add_scalar(tag, scalar_value, *args, **kwargs)
+        monitor = live_monitor.active
+        if monitor is not None:
+            monitor.scalar(tag, scalar_value, args[0] if args else kwargs.get("global_step"))
         if self._ppo is not None:
             stats = self._ppo.meta.custom_data.setdefault("stats", {})
             stats[tag] = scalar_value
