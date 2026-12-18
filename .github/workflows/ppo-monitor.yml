@@ -1,0 +1,22 @@
+name: PPO monitor smoke test
+on:
+  push:
+    paths:
+      - 'pvp-ml/pvp_ml/**'
+      - 'pvp-ml/test/test_live_monitor.py'
+      - 'contracts/environments/NhEnv.json'
+      - '.github/workflows/ppo-monitor.yml'
+permissions:
+  contents: read
+jobs:
+  loopback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - working-directory: pvp-ml
+        run: |
+          python3 -m compileall -q pvp_ml
+          python3 -m unittest discover -s test -p test_live_monitor.py
